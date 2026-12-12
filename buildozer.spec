@@ -18,6 +18,7 @@ version = 1.0
 # fallback mode (done via env vars in the GitHub Actions workflow).
 requirements =
     python3==3.11.9,
+    hostpython3==3.11.9,
     kivy,
     pyjnius,
     android,
