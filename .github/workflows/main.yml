@@ -1,4 +1,4 @@
-name: Build RAJIBxGLORY-APK
+name: Build RAJIB GLORY BOT
 
 # Runs automatically on every push to main, and can also be triggered
 # manually from the Actions tab (the "Run workflow" button).
@@ -9,7 +9,10 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned to 22.04 on purpose: "ubuntu-latest" now points at 24.04, which
+    # dropped legacy packages (libtinfo5, libncurses5-dev) that the Android
+    # SDK's old 32-bit build tools still need. 22.04 still carries them.
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
