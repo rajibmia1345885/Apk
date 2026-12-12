@@ -11,9 +11,6 @@ source.exclude_patterns = license,*.pyc,*.pyo,*.spec,*.db,*.db-journal
 
 version = 1.0
 
-# Pin python3==3.11.9 & hostpython3==3.11.9 so p4a does NOT pull Python 3.14.2
-# (Python 3.12+ removed PyLongObject.ob_digit, breaking Cython/aiohttp C builds).
-# psutil is omitted because web_server.py uses a native /proc/meminfo fallback.
 requirements =
     python3==3.11.9,
     hostpython3==3.11.9,
