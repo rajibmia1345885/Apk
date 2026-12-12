@@ -49,7 +49,7 @@ jobs:
           echo "MULTIDICT_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "YARL_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "FROZENLIST_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
-          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV
+          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV"
 
       - name: Clean stale app build folder
         run: |
@@ -59,16 +59,7 @@ jobs:
         run: |
           VENV_BIN=".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv/bin"
           mkdir -p "$VENV_BIN"
-          cat << 'EOF' > "$VENV_BIN/pip"
-#!/usr/bin/env python3
-import sys
-from pip._internal.cli.main import main
-
-if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "install" and "-U" in sys.argv and "pip" in sys.argv:
-        sys.argv = [sys.argv[0], "install", "--no-deps", "pip==24.2"]
-    sys.exit(main())
-EOF
+          python3 -c 'import pathlib; pathlib.Path(".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv/bin/pip").write_text("#!/usr/bin/env python3\nimport sys\nfrom pip._internal.cli.main import main\nif __name__ == \"__main__\":\n    if len(sys.argv) >= 3 and sys.argv[1] == \"install\" and \"-U\" in sys.argv and \"pip\" in sys.argv:\n        sys.argv = [sys.argv[0], \"install\", \"--no-deps\", \"pip==24.2\"]\n    sys.exit(main())\n")'
           chmod +x "$VENV_BIN/pip"
 
       - name: Compile debug APK
