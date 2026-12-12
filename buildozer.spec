@@ -17,7 +17,7 @@ version = 1.0
 # either need a matching recipe or must be forced into their pure-Python
 # fallback mode (done via env vars in the GitHub Actions workflow).
 requirements =
-    python3,
+    python3==3.11.9,
     kivy,
     pyjnius,
     android,
