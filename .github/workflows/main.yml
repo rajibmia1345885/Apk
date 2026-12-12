@@ -1,3 +1,5 @@
+name: Build GOJO SQUAD OS APK
+
 # Runs automatically on every push to main, and can also be triggered
 # manually from the Actions tab (the "Run workflow" button).
 on:
@@ -33,9 +35,9 @@ jobs:
           # python-for-android's current installer imports open_rich_spinner;
           # pin the complete pip package so its internal modules cannot be
           # mixed across releases inside the generated build virtualenv.
-          echo 'pip==25.3' > "$RUNNER_TEMP/pip-constraints.txt"
+          echo 'pip==25.2' > "$RUNNER_TEMP/pip-constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/pip-constraints.txt" >> "$GITHUB_ENV"
-          pip install --upgrade 'pip==25.3'
+          pip install --upgrade 'pip==25.2'
           pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
 
       # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
@@ -55,9 +57,9 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-pip253-${{ hashFiles('buildozer.spec', '.github/workflows/build-apk.yml') }}
+          key: buildozer-pip252-${{ hashFiles('buildozer.spec', '.github/workflows/build-apk.yml') }}
           restore-keys: |
-            buildozer-pip253-
+            buildozer-pip252-
 
       - name: Build debug APK
         run: |
