@@ -1,5 +1,3 @@
-name: Build GOJO SQUAD OS APK
-
 # Runs automatically on every push to main, and can also be triggered
 # manually from the Actions tab (the "Run workflow" button).
 on:
@@ -9,7 +7,9 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to Ubuntu 26.04, where libtinfo5 is unavailable.
+    # Buildozer/python-for-android is kept on the stable 22.04 image.
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
