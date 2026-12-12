@@ -4,6 +4,7 @@ Provides REST APIs for Auth, Client Panel, Coupon Engine, and Admin Command Cent
 
 import os
 import sys
+import psutil
 import json
 import time
 import asyncio
@@ -20,27 +21,6 @@ from pydantic import BaseModel
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
-
-try:
-    import psutil
-except ImportError:
-    # psutil has no Android recipe / prebuilt wheel in the APK build, so it
-    # simply isn't installed there. It's only used here for the admin
-    # panel's CPU/RAM display, so a harmless stub keeps everything else
-    # (auth, squads, coupons, etc.) working unaffected.
-    class _PsutilStub:
-        class _Mem:
-            total = percent = available = used = 0
-
-        @staticmethod
-        def cpu_percent(interval=None):
-            return 0.0
-
-        @staticmethod
-        def virtual_memory():
-            return _PsutilStub._Mem()
-
-    psutil = _PsutilStub()
 
 import db
 import squad_runner

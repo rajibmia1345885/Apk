@@ -6,3 +6,5 @@ protobuf
 requests
 aiohttp
 urllib3
+psutil
+colorama
