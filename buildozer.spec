@@ -17,14 +17,15 @@ version = 1.0
 # either need a matching recipe or must be forced into their pure-Python
 # fallback mode (done via env vars in the GitHub Actions workflow).
 requirements =
-    python3==3.11.9,
-    hostpython3==3.11.9,
+    python3,
     kivy,
     pyjnius,
     android,
     openssl,
     sqlite3,
     pycryptodome,
+    psutil,
+    colorama,
     protobuf,
     protobuf-decoder,
     google-play-scraper,
