@@ -25,7 +25,6 @@ requirements =
     openssl,
     sqlite3,
     pycryptodome,
-    psutil,
     protobuf,
     protobuf-decoder,
     google-play-scraper,
