@@ -9,10 +9,7 @@ on:
 
 jobs:
   build:
-    # Pinned to 22.04 on purpose: "ubuntu-latest" now points at 24.04, which
-    # dropped legacy packages (libtinfo5, libncurses5-dev) that the Android
-    # SDK's old 32-bit build tools still need. 22.04 still carries them.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -33,7 +30,12 @@ jobs:
 
       - name: Install buildozer + cython
         run: |
-          pip install --upgrade pip
+          # python-for-android's current installer imports open_rich_spinner;
+          # pin the complete pip package so its internal modules cannot be
+          # mixed across releases inside the generated build virtualenv.
+          echo 'pip==25.3' > "$RUNNER_TEMP/pip-constraints.txt"
+          echo "PIP_CONSTRAINT=$RUNNER_TEMP/pip-constraints.txt" >> "$GITHUB_ENV"
+          pip install --upgrade 'pip==25.3'
           pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
 
       # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
@@ -47,18 +49,15 @@ jobs:
           echo "YARL_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "FROZENLIST_NO_EXTENSIONS=1" >> $GITHUB_ENV
 
-      # Only the global ~/.buildozer (downloaded Android SDK/NDK — slow to
-      # fetch, never changes build-to-build) is cached. The repo-relative
-      # .buildozer/ dir, which holds the actual per-package build state
-      # (venvs, partially-built recipes), is deliberately NOT cached: a
-      # half-finished build from a previous failed run poisons it (that's
-      # what caused the "cannot import name open_rich_spinner" crash —
-      # a stale, half-upgraded pip inside a cached venv).
-      - name: Cache Android SDK/NDK downloads
+      - name: Cache buildozer global + .buildozer
         uses: actions/cache@v4
         with:
-          path: ~/.buildozer
-          key: buildozer-sdk-ndk-v2
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-pip253-${{ hashFiles('buildozer.spec', '.github/workflows/build-apk.yml') }}
+          restore-keys: |
+            buildozer-pip253-
 
       - name: Build debug APK
         run: |
