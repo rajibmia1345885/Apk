@@ -1,4 +1,4 @@
-name: Build RAJIB SQUAD OS APK
+name: Build GOJO SQUAD OS APK
 
 # Runs automatically on every push to main, and can also be triggered
 # manually from the Actions tab (the "Run workflow" button).
@@ -35,12 +35,12 @@ jobs:
           # RequirementInformation; pip 25.2 is the compatible release.
           echo 'pip==25.2' > "$RUNNER_TEMP/pip-constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/pip-constraints.txt" >> "$GITHUB_ENV"
-          pip install --upgrade 'pip==25.2'
-          pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
+          python -m pip install --upgrade --no-cache-dir 'pip==25.2'
+          python -m pip install --no-cache-dir "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
 
       # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
       # optional C accelerators. Forcing their pure-Python fallback avoids
-      # needing an NDK C/Cython cross-compile for them â much more likely
+      # needing an NDK C/Cython cross-compile for them — much more likely
       # to succeed on the first few tries.
       - name: Force pure-Python fallbacks for C-extension packages
         run: |
