@@ -245,49 +245,73 @@ async def execute_squad_pipeline(task_id: int):
                     "squad_no": task_id
                 }
 
-                proc = await asyncio.create_subprocess_exec(
-                    sys.executable, "-u", str(worker_file),
-                    cwd=str(ROOT),
-                    stdin=asyncio.subprocess.PIPE,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.STDOUT
-                )
-                if task_id in TELEMETRY["running_tasks"]:
-                    TELEMETRY["running_tasks"][task_id]["proc"] = proc
-
-                proc.stdin.write((json.dumps(payload) + "\n").encode("utf-8"))
-                await proc.stdin.drain()
-                proc.stdin.close()
-
                 round_glory_added = False
+                is_android_runtime = (
+                    "ANDROID_ARGUMENT" in os.environ
+                    or "ANDROID_PRIVATE" in os.environ
+                    or "app_process" in os.path.basename(sys.executable or "")
+                )
 
-                # Read live real-time output from the match worker (capped at 8192 bytes per line)
-                while True:
-                    line_bytes = await proc.stdout.readline()
-                    if not line_bytes:
-                        break
-                    line = line_bytes[:8192].decode("utf-8", errors="replace").strip()
-                    if not line:
-                        continue
+                if is_android_runtime:
+                    import br_worker
+
+                    def _run_inprocess_worker():
+                        loop = asyncio.new_event_loop()
+                        asyncio.set_event_loop(loop)
+                        try:
+                            ok = loop.run_until_complete(br_worker.run(payload))
+                            return 0 if ok else 1
+                        finally:
+                            loop.close()
 
                     db.update_squad_task(
                         task_id,
                         status="running",
-                        log_message=f"[24/7 R#{match_round}] {line}"
+                        log_message=f"[24/7 R#{match_round}] Running BR squad engine in-process on Android..."
                     )
+                    rc = await asyncio.to_thread(_run_inprocess_worker)
+                else:
+                    proc = await asyncio.create_subprocess_exec(
+                        sys.executable, "-u", str(worker_file),
+                        cwd=str(ROOT),
+                        stdin=asyncio.subprocess.PIPE,
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.STDOUT
+                    )
+                    if task_id in TELEMETRY["running_tasks"]:
+                        TELEMETRY["running_tasks"][task_id]["proc"] = proc
 
-                    if ("Match ended" in line or "Victory" in line or "glory" in line.lower()) and not round_glory_added:
-                        round_glory_added = True
-                        total_glory_gained += 100
-                        TELEMETRY["total_glory_farmed"] += 100
+                    proc.stdin.write((json.dumps(payload) + "\n").encode("utf-8"))
+                    await proc.stdin.drain()
+                    proc.stdin.close()
+
+                    # Read live real-time output from the match worker (capped at 8192 bytes per line)
+                    while True:
+                        line_bytes = await proc.stdout.readline()
+                        if not line_bytes:
+                            break
+                        line = line_bytes[:8192].decode("utf-8", errors="replace").strip()
+                        if not line:
+                            continue
+
                         db.update_squad_task(
                             task_id,
                             status="running",
-                            glory_current=glory_start + total_glory_gained,
-                            glory_gained=total_glory_gained
+                            log_message=f"[24/7 R#{match_round}] {line}"
                         )
 
-                rc = await proc.wait()
+                        if ("Match ended" in line or "Victory" in line or "glory" in line.lower()) and not round_glory_added:
+                            round_glory_added = True
+                            total_glory_gained += 100
+                            TELEMETRY["total_glory_farmed"] += 100
+                            db.update_squad_task(
+                                task_id,
+                                status="running",
+                                glory_current=glory_start + total_glory_gained,
+                                glory_gained=total_glory_gained
+                            )
+
+                    rc = await proc.wait()
                 # Real glory accounting: only add glory if match completed successfully
                 if rc == 0 and not round_glory_added:
                     round_glory_added = True

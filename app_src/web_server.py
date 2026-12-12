@@ -4,7 +4,35 @@ Provides REST APIs for Auth, Client Panel, Coupon Engine, and Admin Command Cent
 
 import os
 import sys
-import psutil
+try:
+    import psutil
+except Exception:
+    class _MemInfo:
+        def __init__(self):
+            total_kb, avail_kb = 4096 * 1024, 2048 * 1024
+            try:
+                with open("/proc/meminfo", "r") as f:
+                    for line in f:
+                        if line.startswith("MemTotal:"):
+                            total_kb = int(line.split()[1])
+                        elif line.startswith("MemAvailable:"):
+                            avail_kb = int(line.split()[1])
+            except Exception:
+                pass
+            self.total = total_kb * 1024
+            self.used = max(0, (total_kb - avail_kb) * 1024)
+            self.percent = round((self.used / self.total) * 100, 1) if self.total else 0.0
+
+    class _PsutilFallback:
+        @staticmethod
+        def cpu_percent(interval=None):
+            return 0.0
+
+        @staticmethod
+        def virtual_memory():
+            return _MemInfo()
+
+    psutil = _PsutilFallback()
 import json
 import time
 import asyncio

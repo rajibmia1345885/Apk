@@ -8,7 +8,13 @@ import secrets
 import json
 from datetime import datetime, timedelta
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gojo.db")
+_DEFAULT_DIR = os.path.dirname(os.path.abspath(__file__))
+_ANDROID_PRIV = os.environ.get("ANDROID_PRIVATE")
+if _ANDROID_PRIV and os.path.isdir(_ANDROID_PRIV) and os.access(_ANDROID_PRIV, os.W_OK):
+    _DATA_DIR = _ANDROID_PRIV
+else:
+    _DATA_DIR = _DEFAULT_DIR
+DB_PATH = os.path.join(_DATA_DIR, "gojo.db")
 
 
 def get_db():
