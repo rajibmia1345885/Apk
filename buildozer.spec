@@ -1,7 +1,7 @@
 [app]
 
 title = GOJO SQUAD OS
-package.name = gojosquados
+package.name = gojoXsquados
 package.domain = org.gojo
 
 source.dir = app_src
