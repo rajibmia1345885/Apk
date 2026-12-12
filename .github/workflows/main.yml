@@ -9,8 +9,7 @@ on:
 
 jobs:
   build:
-    # ubuntu-latest moved to Ubuntu 26.04, where libtinfo5 is unavailable.
-    # Buildozer/python-for-android is kept on the stable 22.04 image.
+    # Buildozer still needs libtinfo5, which is available on Ubuntu 22.04.
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repo
@@ -32,9 +31,8 @@ jobs:
 
       - name: Install buildozer + cython
         run: |
-          # python-for-android's current installer imports open_rich_spinner;
-          # pin the complete pip package so its internal modules cannot be
-          # mixed across releases inside the generated build virtualenv.
+          # p4a currently needs both open_rich_spinner and
+          # RequirementInformation; pip 25.2 is the compatible release.
           echo 'pip==25.2' > "$RUNNER_TEMP/pip-constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/pip-constraints.txt" >> "$GITHUB_ENV"
           pip install --upgrade 'pip==25.2'
@@ -42,7 +40,7 @@ jobs:
 
       # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
       # optional C accelerators. Forcing their pure-Python fallback avoids
-      # needing an NDK C/Cython cross-compile for them — much more likely
+      # needing an NDK C/Cython cross-compile for them â much more likely
       # to succeed on the first few tries.
       - name: Force pure-Python fallbacks for C-extension packages
         run: |
@@ -51,20 +49,10 @@ jobs:
           echo "YARL_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "FROZENLIST_NO_EXTENSIONS=1" >> $GITHUB_ENV
 
-      - name: Cache buildozer global + .buildozer
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.buildozer
-          key: buildozer-pip252-clean1-${{ hashFiles('buildozer.spec', '.github/workflows/build-apk.yml') }}
-          restore-keys: |
-            buildozer-pip252-clean1-
-
-      # Never reuse a partially-created p4a virtualenv. It can contain pip
-      # modules from different releases (for example resolvelib from 25.3
-      # mixed with pip 25.2), which causes imports to fail during packaging.
-      - name: Clean project-local Buildozer state
-        run: rm -rf .buildozer
+      - name: Remove any stale build state
+        run: |
+          rm -rf .buildozer
+          rm -rf ~/.buildozer
 
       - name: Build debug APK
         run: |
