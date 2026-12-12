@@ -11,22 +11,20 @@ source.exclude_patterns = license,*.pyc,*.pyo,*.spec,*.db,*.db-journal
 
 version = 1.0
 
-# Keep this list explicit (rather than relying on automatic dependency
-# resolution) because several of these pull in C-extension sub-dependencies
-# (multidict, yarl, frozenlist for aiohttp; pydantic-core for pydantic) that
-# either need a matching recipe or must be forced into their pure-Python
-# fallback mode (done via env vars in the GitHub Actions workflow).
+# Pin python3==3.11.9 & hostpython3==3.11.9 so p4a does NOT pull Python 3.14.2
+# (Python 3.12+ removed PyLongObject.ob_digit, breaking Cython/aiohttp C builds).
+# psutil is omitted because web_server.py uses a native /proc/meminfo fallback.
 requirements =
-    python3,
+    python3==3.11.9,
+    hostpython3==3.11.9,
     kivy,
     pyjnius,
     android,
     openssl,
     sqlite3,
     pycryptodome,
-    psutil,
     colorama,
-    protobuf,
+    protobuf==4.25.3,
     protobuf-decoder,
     google-play-scraper,
     fastapi==0.95.2,
@@ -47,7 +45,7 @@ requirements =
     frozenlist,
     aiosignal,
     async_timeout,
-    aiohttp,
+    aiohttp==3.9.5,
     httpcore,
     httpx,
     requests,
@@ -58,16 +56,13 @@ fullscreen = 0
 
 android.permissions = INTERNET,ACCESS_NETWORK_STATE,WAKE_LOCK
 
-# API 33 is current at time of writing; bump if Play requires a newer target
-# later — this only changes which Android version the app *targets*, not
-# which versions it can install on (minapi still governs that).
 android.api = 33
 android.minapi = 24
 android.ndk_api = 24
+android.accept_sdk_license = True
 
 android.archs = arm64-v8a, armeabi-v7a
 
-# uvicorn/fastapi print a lot at startup; keep logcat usable
 android.logcat_filters = *:S python:D
 
 p4a.bootstrap = sdl2
