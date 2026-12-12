@@ -1,4 +1,4 @@
-name: Build GOJO SQUAD OS APK
+name: Build GOJOxSQUAD OS APK
 
 on:
   push:
