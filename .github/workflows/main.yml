@@ -1,4 +1,4 @@
-name: Build RAJIB GLORY BOT
+name: Build GOJO SQUAD OS APK
 
 # Runs automatically on every push to main, and can also be triggered
 # manually from the Actions tab (the "Run workflow" button).
@@ -47,15 +47,18 @@ jobs:
           echo "YARL_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "FROZENLIST_NO_EXTENSIONS=1" >> $GITHUB_ENV
 
-      - name: Cache buildozer global + .buildozer
+      # Only the global ~/.buildozer (downloaded Android SDK/NDK — slow to
+      # fetch, never changes build-to-build) is cached. The repo-relative
+      # .buildozer/ dir, which holds the actual per-package build state
+      # (venvs, partially-built recipes), is deliberately NOT cached: a
+      # half-finished build from a previous failed run poisons it (that's
+      # what caused the "cannot import name open_rich_spinner" crash —
+      # a stale, half-upgraded pip inside a cached venv).
+      - name: Cache Android SDK/NDK downloads
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.buildozer
-            .buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-
+          path: ~/.buildozer
+          key: buildozer-sdk-ndk-v2
 
       - name: Build debug APK
         run: |
