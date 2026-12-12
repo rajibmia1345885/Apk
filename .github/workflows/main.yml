@@ -1,7 +1,5 @@
 name: Build GOJO SQUAD OS APK
 
-# Runs automatically on every push to main, and can also be triggered
-# manually from the Actions tab (the "Run workflow" button).
 on:
   push:
     branches: [ main ]
@@ -9,7 +7,6 @@ on:
 
 jobs:
   build:
-    # Buildozer still needs libtinfo5, which is available on Ubuntu 22.04.
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repo
@@ -31,28 +28,32 @@ jobs:
 
       - name: Install buildozer + cython
         run: |
-          # p4a currently needs both open_rich_spinner and
-          # RequirementInformation; pip 25.2 is the compatible release.
           echo 'pip==25.2' > "$RUNNER_TEMP/pip-constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/pip-constraints.txt" >> "$GITHUB_ENV"
-          python -m pip install --upgrade --no-cache-dir 'pip==25.2'
-          python -m pip install --no-cache-dir "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
+          pip install --upgrade 'pip==25.2'
+          pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
 
-      # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
-      # optional C accelerators. Forcing their pure-Python fallback avoids
-      # needing an NDK C/Cython cross-compile for them — much more likely
-      # to succeed on the first few tries.
+      - name: Cache Buildozer SDK, NDK, and compiled wheels
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer/android/platform
+          key: buildozer-py311-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-py311-${{ runner.os }}-
+
       - name: Force pure-Python fallbacks for C-extension packages
         run: |
           echo "AIOHTTP_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "MULTIDICT_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "YARL_NO_EXTENSIONS=1" >> $GITHUB_ENV
           echo "FROZENLIST_NO_EXTENSIONS=1" >> $GITHUB_ENV
+          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> $GITHUB_ENV
 
-      - name: Remove any stale build state
+      - name: Refresh packaged app source directory
         run: |
-          rm -rf .buildozer
-          rm -rf ~/.buildozer
+          rm -rf .buildozer/android/app
 
       - name: Build debug APK
         run: |
