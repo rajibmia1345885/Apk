@@ -1,0 +1,81 @@
+name: Build GOJO SQUAD OS APK
+
+# Runs automatically on every push to main, and can also be triggered
+# manually from the Actions tab (the "Run workflow" button).
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk python3-pip autoconf libtool \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
+            libtinfo5 cmake libffi-dev libssl-dev build-essential \
+            ccache automake
+
+      - name: Install buildozer + cython
+        run: |
+          pip install --upgrade pip
+          pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
+
+      # Several transitive deps (aiohttp's multidict/yarl/frozenlist) ship
+      # optional C accelerators. Forcing their pure-Python fallback avoids
+      # needing an NDK C/Cython cross-compile for them — much more likely
+      # to succeed on the first few tries.
+      - name: Force pure-Python fallbacks for C-extension packages
+        run: |
+          echo "AIOHTTP_NO_EXTENSIONS=1" >> $GITHUB_ENV
+          echo "MULTIDICT_NO_EXTENSIONS=1" >> $GITHUB_ENV
+          echo "YARL_NO_EXTENSIONS=1" >> $GITHUB_ENV
+          echo "FROZENLIST_NO_EXTENSIONS=1" >> $GITHUB_ENV
+
+      - name: Cache buildozer global + .buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-
+
+      - name: Build debug APK
+        run: |
+          yes | buildozer -v android debug
+
+      - name: Find APK
+        id: find_apk
+        run: |
+          APK_PATH=$(find bin -name "*.apk" | head -n 1)
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          echo "Found APK: $APK_PATH"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gojo-squad-os-apk
+          path: ${{ steps.find_apk.outputs.apk_path }}
+          if-no-files-found: error
+
+      - name: Upload full build log (always, even on failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildozer-log
+          path: .buildozer/android/platform/build-*/build.log
+          if-no-files-found: ignore
