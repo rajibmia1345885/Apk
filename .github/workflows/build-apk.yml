@@ -25,6 +25,8 @@ jobs:
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
             libtinfo5 cmake libffi-dev libssl-dev build-essential \
             ccache automake
+          echo "JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64" >> "$GITHUB_ENV"
+          echo "/usr/lib/jvm/temurin-17-jdk-amd64/bin" >> "$GITHUB_PATH"
 
       - name: Pin pip and install build tools
         run: |
@@ -39,9 +41,9 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer/android/platform
-          key: buildozer-gojo-py311-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-gojo-py311-jdk17-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-gojo-py311-${{ runner.os }}-
+            buildozer-gojo-py311-jdk17-${{ runner.os }}-
 
       - name: Set pure-Python and protobuf flags
         run: |
@@ -49,7 +51,7 @@ jobs:
           echo "MULTIDICT_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "YARL_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "FROZENLIST_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
-          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV"
+          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV
 
       - name: Clean stale app build folder
         run: |
