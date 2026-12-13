@@ -12,12 +12,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install system packages
+      - name: Install system build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -35,7 +35,7 @@ jobs:
           python -m pip install --upgrade --force-reinstall "pip==24.2"
           python -m pip install "buildozer==1.5.0" "cython==0.29.36" "virtualenv"
 
-      - name: Restore build cache
+      - name: Restore Buildozer cache
         uses: actions/cache@v4
         with:
           path: |
@@ -45,30 +45,30 @@ jobs:
           restore-keys: |
             buildozer-gojo-py311-jdk17-${{ runner.os }}-
 
-      - name: Set pure-Python and protobuf flags
+      - name: Set environment flags
         run: |
           echo "AIOHTTP_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "MULTIDICT_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "YARL_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
           echo "FROZENLIST_NO_EXTENSIONS=1" >> "$GITHUB_ENV"
-          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV
+          echo "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python" >> "$GITHUB_ENV"
 
-      - name: Clean stale app build folder
+      - name: Clean stale app build directory
         run: |
           rm -rf .buildozer/android/app
 
-      - name: Guard venv pip against upgrade break
+      - name: Guard venv pip against broken upgrade
         run: |
           VENV_BIN=".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv/bin"
           mkdir -p "$VENV_BIN"
-          python3 -c 'import pathlib; pathlib.Path(".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv/bin/pip").write_text("#!/usr/bin/env python3\nimport sys\nfrom pip._internal.cli.main import main\nif __name__ == \"__main__\":\n    if len(sys.argv) >= 3 and sys.argv[1] == \"install\" and \"-U\" in sys.argv and \"pip\" in sys.argv:\n        sys.argv = [sys.argv[0], \"install\", \"--no-deps\", \"pip==24.2\"]\n    sys.exit(main())\n")'
+          python3 -c 'import pathlib; p=pathlib.Path(".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv/bin/pip"); p.write_text("#!/usr/bin/env python3\nimport sys\nfrom pip._internal.cli.main import main\nif __name__ == \"__main__\":\n    if len(sys.argv) >= 3 and sys.argv[1] == \"install\" and \"-U\" in sys.argv and \"pip\" in sys.argv:\n        sys.argv = [sys.argv[0], \"install\", \"--no-deps\", \"pip==24.2\"]\n    sys.exit(main())\n")'
           chmod +x "$VENV_BIN/pip"
 
-      - name: Compile debug APK
+      - name: Build debug APK
         run: |
           yes | buildozer -v android debug
 
-      - name: Locate APK output
+      - name: Locate APK artifact
         id: find_apk
         run: |
           APK_FILE=$(find bin -maxdepth 2 -name "*.apk" | head -n 1)
