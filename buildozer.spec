@@ -1,7 +1,7 @@
 [app]
 
 title = GOJO SQUAD OS
-package.name = gojoXsquados
+package.name = gojosquados
 package.domain = org.gojo
 
 source.dir = app_src
@@ -10,7 +10,11 @@ source.exclude_dirs = tests,bin,.buildozer,__pycache__,.git
 source.exclude_patterns = license,*.pyc,*.pyo,*.spec,*.db,*.db-journal
 
 version = 1.0
+icon.filename = %(source.dir)s/icon.png
 
+# Pin python3==3.11.9 & hostpython3==3.11.9 so p4a does NOT pull Python 3.14.2
+# (Python 3.12+ removed PyLongObject.ob_digit, breaking Cython/aiohttp C builds).
+# psutil is omitted because web_server.py uses a native /proc/meminfo fallback.
 requirements =
     python3==3.11.9,
     hostpython3==3.11.9,
@@ -55,6 +59,7 @@ android.permissions = INTERNET,ACCESS_NETWORK_STATE,WAKE_LOCK
 
 android.api = 33
 android.minapi = 24
+android.ndk = 25c
 android.ndk_api = 24
 android.accept_sdk_license = True
 
