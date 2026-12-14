@@ -1,7 +1,7 @@
 [app]
 
-title = GOJO SQUAD OS
-package.name = gojosquados
+title = RAJIBxGLORY 
+package.name = rajibxglory
 package.domain = org.gojo
 
 source.dir = app_src
