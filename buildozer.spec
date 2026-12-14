@@ -1,7 +1,7 @@
 [app]
 
-title = RAJIBxGLORY
-package.name = rajibxglory
+title = GOJO SQUAD OS
+package.name = gojosquados
 package.domain = org.gojo
 
 source.dir = app_src
@@ -10,7 +10,7 @@ source.exclude_dirs = tests,bin,.buildozer,__pycache__,.git
 source.exclude_patterns = license,*.pyc,*.pyo,*.spec,*.db,*.db-journal
 
 version = 1.0
-icon.filename = %(source.dir)s/IMG_1228.jpeg
+icon.filename = %(source.dir)s/icon.png
 
 # Pin python3==3.11.9 & hostpython3==3.11.9 so p4a does NOT pull Python 3.14.2
 # (Python 3.12+ removed PyLongObject.ob_digit, breaking Cython/aiohttp C builds).
