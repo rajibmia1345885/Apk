@@ -25,6 +25,11 @@ import traceback
 from pathlib import Path
 
 os.environ.setdefault('PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION', 'python')
+try:
+    from _android_safe_import import install_import_guard as _install_safe_import
+    _install_safe_import()
+except Exception:
+    pass
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)

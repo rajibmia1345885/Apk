@@ -44,7 +44,10 @@ from fastapi import FastAPI, HTTPException, Header, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+try:
+    from pydantic import BaseModel
+except Exception:
+    from _pydantic_fallback import BaseModel
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
