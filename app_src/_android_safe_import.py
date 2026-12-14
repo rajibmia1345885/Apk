@@ -20,14 +20,31 @@ def _is_broken_so_error(exc: BaseException) -> bool:
 
 
 def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+    top = (name or "").split(".")[0]
+    if top == "pydantic" and "pydantic" in sys.modules:
+        mod = sys.modules["pydantic"]
+        if getattr(mod, "_is_fallback", False):
+            if hasattr(mod, "_ensure_submodules"):
+                mod._ensure_submodules()
+            if fromlist:
+                for item in fromlist:
+                    if not hasattr(mod, item):
+                        setattr(mod, item, getattr(mod, "BaseModel"))
+            return mod
     try:
         return _REAL_IMPORT(name, globals, locals, fromlist, level)
     except Exception as exc:
-        top = (name or "").split(".")[0]
         if top == "pydantic" and _is_broken_so_error(exc):
             fb = importlib.import_module("_pydantic_fallback")
+            fb._is_fallback = True
             sys.modules["pydantic"] = fb
-            return _REAL_IMPORT(name, globals, locals, fromlist, level)
+            if hasattr(fb, "_ensure_submodules"):
+                fb._ensure_submodules()
+            if fromlist:
+                for item in fromlist:
+                    if not hasattr(fb, item):
+                        setattr(fb, item, getattr(fb, "BaseModel"))
+            return fb
         raise
 
 

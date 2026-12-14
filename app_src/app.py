@@ -1,3 +1,8 @@
+try:
+    from _android_safe_import import install_import_guard as _install_safe_import
+    _install_safe_import()
+except Exception:
+    pass
 """MIDxCYBERZONE — standalone BR RANK frontend."""
 import asyncio
 from asyncio import create_task as _create_task, gather as _gather, shield as _shield

@@ -1,5 +1,9 @@
 """Lightweight Pydantic v1 BaseModel compatibility fallback for Android."""
 
+import sys
+import types
+
+
 class ValidationError(ValueError):
     def __init__(self, errors=None, model=None):
         self.errors_data = errors or []
@@ -39,3 +43,27 @@ class BaseModel:
 
     def model_dump(self, *args, **kwargs):
         return self.dict(*args, **kwargs)
+
+
+def _ensure_submodules():
+    subnames = [
+        "pydantic.main",
+        "pydantic.fields",
+        "pydantic.types",
+        "pydantic.error_wrappers",
+        "pydantic.errors",
+        "pydantic.utils",
+        "pydantic.config",
+        "pydantic.class_validators",
+        "pydantic.networks",
+    ]
+    root_mod = sys.modules.get("pydantic")
+    for sub in subnames:
+        if sub not in sys.modules:
+            m = types.ModuleType(sub)
+            m.BaseModel = BaseModel
+            m.ValidationError = ValidationError
+            sys.modules[sub] = m
+            if root_mod is not None:
+                attr = sub.split(".", 1)[1]
+                setattr(root_mod, attr, m)
