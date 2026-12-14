@@ -14,8 +14,10 @@ def main():
         for r in [
             ".github/workflows/build-apk.yml",
             "buildozer.spec",
-            "app_src/IMG_1228.jpeg",
+            "app_src/icon.png",
             "app_src/main.py",
+            "app_src/_pydantic_fallback.py",
+            "app_src/_android_safe_import.py",
         ]:
             assert r in names, f"Missing required file: {r}"
         print("[OK] Required project files & RAJIBXGLORY icon present")

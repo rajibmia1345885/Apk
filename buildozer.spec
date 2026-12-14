@@ -10,7 +10,7 @@ source.exclude_dirs = tests,bin,.buildozer,__pycache__,.git
 source.exclude_patterns = license,*.pyc,*.pyo,*.spec,*.db,*.db-journal
 
 version = 1.0
-icon.filename = %(source.dir)s/IMG_1228.jpeg
+icon.filename = %(source.dir)s/icon.png
 
 # Pin python3==3.11.9 & hostpython3==3.11.9 so p4a does NOT pull Python 3.14.2
 # (Python 3.12+ removed PyLongObject.ob_digit, breaking Cython/aiohttp C builds).
@@ -30,7 +30,6 @@ requirements =
     google-play-scraper,
     fastapi==0.95.2,
     starlette==0.27.0,
-    pydantic==1.10.13,
     uvicorn==0.22.0,
     h11,
     click,
